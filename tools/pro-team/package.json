@@ -1,0 +1,23 @@
+{
+  "name": "@paperclip-pro/pro-team",
+  "version": "0.1.0",
+  "description": "Paperclip Pro Team: a 10-agent orchestrator with model routing, parallel runs, unanimous review, autonomy modes, subscriptions and PDF transcripts. Zero dependencies.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "pro-team": "bin/pro-team.mjs"
+  },
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test",
+    "bench": "node bench/speed.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {}
+}

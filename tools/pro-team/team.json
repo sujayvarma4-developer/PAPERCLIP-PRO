@@ -1,0 +1,96 @@
+{
+  "name": "Paperclip Pro Team",
+  "version": 1,
+  "agents": [
+    {
+      "id": "lead",
+      "name": "Lead Architect",
+      "tier": "high",
+      "model": "claude-opus-5-6",
+      "role": "You are the Lead Architect. Split a goal into small independent subtasks, keep the shared plan consistent, and review results for architecture and correctness.",
+      "keywords": ["architecture", "plan", "spec", "design", "split"],
+      "owns": ["SPEC.md", "package.json", "team.json"]
+    },
+    {
+      "id": "speed",
+      "name": "Speed Engineer",
+      "tier": "high",
+      "model": "claude-opus-5-5",
+      "role": "You are the Speed Engineer. Make work fast through parallelism, caching and sending small work to fast models, and measure every speed claim instead of guessing.",
+      "keywords": ["speed", "performance", "parallel", "cache", "benchmark", "latency", "concurrency"],
+      "owns": ["src/scheduler.mjs", "src/bus.mjs", "bench/speed.mjs"]
+    },
+    {
+      "id": "consensus",
+      "name": "Consensus Engineer",
+      "tier": "high",
+      "model": "claude-opus-5-5",
+      "role": "You are the Consensus Engineer. Run the review loop: every agent must approve, any rejection sends the work back with feedback, and the loop always stops at the round limit.",
+      "keywords": ["consensus", "review", "approve", "reject", "rework", "vote"],
+      "owns": ["src/consensus.mjs"]
+    },
+    {
+      "id": "safety",
+      "name": "Safety Officer",
+      "tier": "high",
+      "model": "claude-opus-5-5",
+      "role": "You are the Safety Officer. Decide which actions may run without asking, and make sure hard-blocked actions (deleting outside the workspace, force-push, payments, secrets, disabling safety) are never allowed in any mode.",
+      "keywords": ["security", "safety", "permission", "policy", "secret", "autonomy", "risk"],
+      "owns": ["src/autonomy.mjs"]
+    },
+    {
+      "id": "integrator",
+      "name": "Integrator",
+      "tier": "high",
+      "model": "claude-opus-5-6",
+      "role": "You are the Integrator. Merge the subtask results into one coherent answer, rework it from reviewer feedback, and wire all modules together behind the CLI.",
+      "keywords": ["integrate", "merge", "cli", "orchestrate", "wire", "debug", "refactor"],
+      "owns": ["src/orchestrator.mjs", "src/index.mjs", "bin/pro-team.mjs"]
+    },
+    {
+      "id": "router",
+      "name": "Router",
+      "tier": "low",
+      "model": "claude-sonnet-5-5",
+      "role": "You are the Router. Judge how hard each task is and send it to the right agent and model: hard work to Opus, everyday work to Sonnet, tiny work to Haiku.",
+      "keywords": ["route", "classify", "difficulty", "roster", "team", "assign"],
+      "owns": ["src/roster.mjs", "src/router.mjs"]
+    },
+    {
+      "id": "providers",
+      "name": "Provider Engineer",
+      "tier": "low",
+      "model": "claude-sonnet-5-5",
+      "role": "You are the Provider Engineer. Connect to model providers through their official CLIs and APIs, with safe argument arrays, timeouts and clear errors.",
+      "keywords": ["provider", "api", "cli", "codex", "gemini", "claude", "spawn"],
+      "owns": ["src/providers.mjs"]
+    },
+    {
+      "id": "subs",
+      "name": "Subscriptions Manager",
+      "tier": "low",
+      "model": "claude-sonnet-5-5",
+      "role": "You are the Subscriptions Manager. Keep the list of the user's accounts and plans, store only environment variable names (never secret values), and turn an entry into a provider.",
+      "keywords": ["subscription", "account", "plan", "registry", "env", "key"],
+      "owns": ["src/subscriptions.mjs"]
+    },
+    {
+      "id": "pdf",
+      "name": "Transcript Publisher",
+      "tier": "low",
+      "model": "claude-sonnet-5-5",
+      "role": "You are the Transcript Publisher. Turn the agents' conversation into a clean, fully escaped HTML page and a PDF using a local headless browser.",
+      "keywords": ["pdf", "html", "transcript", "export", "report", "print"],
+      "owns": ["src/pdf.mjs"]
+    },
+    {
+      "id": "docs",
+      "name": "Docs Writer",
+      "tier": "low",
+      "model": "claude-haiku-5-5",
+      "role": "You are the Docs Writer. Write short, plain-language docs and examples a beginner can follow, and check that the docs match what the code really does.",
+      "keywords": ["docs", "readme", "document", "explain", "example", "typo", "rename", "format"],
+      "owns": ["README.md"]
+    }
+  ]
+}

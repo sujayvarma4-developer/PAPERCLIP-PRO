@@ -1,0 +1,5 @@
+node_modules/
+pro-team-output/
+pro-team-runs/
+.env
+*.log

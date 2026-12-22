@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="%TOKEN%">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1217'/%3E%3Cpath d='M21 9v13a5 5 0 0 1-10 0V10a3.3 3.3 0 0 1 6.6 0v11a1.6 1.6 0 0 1-3.2 0V11' fill='none' stroke='%23eeede4' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Paperclip Pro</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&family=Pinyon+Script&display=swap">
+<style>
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root{color-scheme:dark;--bg:#0e1217;--ink:#eeede4;--dim:rgba(238,237,228,.72);--glass:rgba(238,237,228,.08);--edge:rgba(238,237,228,.12);--deep:rgba(14,18,23,.88);--blue:#125da3;--link:#6db1f2;--yes:#9adbb0;--no:#ff9d8c;--title:Newsreader,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#over{touch-action:none;cursor:grab}#over:active{cursor:grabbing}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+h1,h2,h3{font-family:var(--title);font-weight:500;letter-spacing:-.025em;margin:0;line-height:1.15}p{margin:0}
+/* Soft shade so text stays readable over the neurons */
+#shade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse 440px 210px at 50% 46%,rgba(14,18,23,.8),rgba(14,18,23,.45) 60%,transparent)}
+[data-mode=idle] #shade{opacity:1}
+.glass{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pill{height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}.pill:hover{background:rgba(238,237,228,.16)}
+header{position:fixed;top:12px;left:18px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}header>*{pointer-events:auto}
+#name{font:42px/1.1 "Pinyon Script",cursive;background:none;border:0;padding:0 8px 0 0;text-shadow:0 0 14px var(--bg)}
+#addSub{height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:500;background:rgba(30,35,41,.85)}#addSub:hover{background:rgba(60,66,73,.9)}
+/* Start screen */
+#form{position:fixed;left:50%;top:50%;transform:translate(-50%,-54%);width:min(790px,calc(100vw - 32px));text-align:center}
+body:not([data-mode=idle]) #form{display:none}
+#form svg.mark{width:46px;height:54px;display:block;margin:0 auto 10px}
+#form h1,#form svg.mark{filter:drop-shadow(0 0 5px var(--bg)) drop-shadow(0 0 12px var(--bg))}#form h1{font-size:40px;margin-bottom:20px}
+#ask{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 14px 12px 22px;border-radius:32px;background:rgba(40,46,53,.62);text-align:left}
+#ask::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--turn),transparent 0 55%,rgba(238,237,228,.35) 72%,#fff 80%,rgba(238,237,228,.35) 86%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:turn 9s linear infinite;pointer-events:none}
+@keyframes turn{to{--turn:360deg}}
+#goal{flex:1;background:none;border:0;outline:0;resize:none;padding:8px 0;height:40px;max-height:200px;line-height:24px;display:block}#goal::placeholder{color:rgba(238,237,228,.62)}
+#ask:focus-within{border-color:rgba(238,237,228,.4)}
+#go{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--ink);color:#0d0c08;display:grid;place-items:center}#go:hover{background:#fff}#go svg{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.chips select{appearance:none;padding-right:32px;cursor:pointer;background:rgba(48,54,61,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23eeede4' stroke-width='1.5'%3E%3Cpath d='m2 2 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 13px center;max-width:260px;text-overflow:ellipsis}.chips select:hover{background-color:rgba(75,81,88,.8)}select option{background:#171c22}
+#err{color:var(--no);margin-top:14px;text-shadow:0 0 8px var(--bg)}#err:empty{display:none}
+#more{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:none;border:0;color:var(--link);font-weight:500;font-size:14px;padding:10px 14px;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg);white-space:nowrap}#more:hover{color:#a6d0fa}
+#more::after{content:"";display:inline-block;width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 0 3px 10px}
+#pause{position:fixed;right:16px;bottom:18px;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(30,35,41,.85)}#pause svg{width:14px;height:14px;fill:var(--ink)}
+[data-mode=explore] #more::after{transform:rotate(225deg);margin-bottom:-2px}
+/* Team at work */
+#talk{position:fixed;right:16px;top:64px;bottom:16px;width:430px;border-radius:20px;background:var(--deep);display:flex;flex-direction:column;overflow:hidden}
+body:not([data-mode=work]) #talk{display:none}[data-mode=work] #more{display:none}[data-mode=work] #pause{right:auto;left:16px}
+#task{padding:18px 20px 12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}#task h2{font-size:22px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;padding:0 16px 12px}.tabs button{height:34px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--dim);font-size:14px;font-weight:500}.tabs button:hover{color:var(--ink)}.tabs [aria-selected=true]{background:rgba(238,237,228,.13);color:var(--ink)}
+#votes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 16px 14px;border-bottom:1px solid var(--edge)}
+#votes button{height:32px;border-radius:999px;border:1px solid var(--edge);background:none;font-size:13px;padding:0;color:var(--dim)}
+#votes .approve{background:#24573a;border-color:#3f8a5f;color:#fff}#votes .reject{background:#7d2b20;border-color:#c05a49;color:#fff}#votes .busy{border-color:#ffb566;color:#ffcf99}
+#feed,#answer{flex:1;overflow:auto;padding:6px 20px 16px;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(238,237,228,.25) transparent}
+#feed article{padding:14px 0;border-bottom:1px solid rgba(238,237,228,.08);font-size:15px}#feed article:last-child{border:0}
+#feed b{font-weight:600}#feed .k{color:#ffbe78}#feed .approve .k{color:var(--yes)}#feed .reject .k,#feed .error .k{color:var(--no)}
+#feed p,#answer pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:2px 0 0;color:var(--dim)}#answer pre{color:var(--ink);padding-top:10px}
+#feed summary{cursor:pointer;color:var(--dim)}
+#foot{padding:14px 16px;border-top:1px solid var(--edge);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}#foot:empty{display:none}#foot span{flex:1 0 100%}
+#foot a,#foot button,.blue{border:0;border-radius:8px;background:var(--glass);color:var(--ink);padding:9px 14px;text-decoration:none;font-size:14px;font-weight:500}#foot a:hover,#foot button:hover{background:rgba(238,237,228,.18)}
+#foot .blue,.blue{background:var(--blue);color:#fff}#foot .blue:hover,.blue:hover{background:#1a72c4}
+#using{position:fixed;left:24px;right:470px;bottom:26px;text-align:center;font:500 20px/1.35 var(--title);text-shadow:0 0 5px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);pointer-events:none;padding:0 60px}
+body:not([data-mode=work]) #using{display:none}
+#left{position:fixed;left:16px;top:74px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:290px}[data-mode=idle] #left,[data-mode=work] #left .pill,[data-mode=work] #stats{display:none}
+#left .pill{background:rgba(30,35,41,.85)}#info{border-radius:16px;padding:12px 16px;background:var(--deep);font-size:14px;line-height:1.6}#info div:first-child{font:500 19px/1.3 var(--title)}
+#stats{color:var(--dim);font-size:13px;padding-left:4px;text-shadow:0 0 4px var(--bg)}
+/* Subscriptions */
+dialog{background:#141920;color:var(--ink);border:1px solid var(--edge);border-radius:20px;padding:24px;width:min(540px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}dialog::backdrop{background:rgba(6,9,13,.72)}
+dialog h2{font-size:28px}dialog h3{margin:24px 0 4px;font-size:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+fieldset{border:0;margin:0;padding:0}#subForm{margin-top:16px}dialog label,legend{display:block;margin:16px 0 6px;padding:0;font-size:14px;font-weight:500}
+dialog input:not([type=radio]){width:100%;height:44px;background:#0c1015;border:1px solid var(--edge);border-radius:10px;padding:8px 14px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick label{margin:0;border:1px solid var(--edge);border-radius:10px;padding:11px 6px;cursor:pointer;text-align:center}.pick input{position:absolute;opacity:0}.pick label:has(:checked){background:var(--ink);color:#0d0c08}.pick label:has(:focus-visible){outline:2px solid var(--link)}
+#how{margin-top:14px;font-size:15px;color:var(--dim)}#how p+p{margin-top:8px}code{font:14px Consolas,monospace;color:var(--ink);background:var(--glass);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+#subSave{width:100%;height:46px;margin-top:18px;font-size:16px}#subErr{color:var(--no);margin-top:10px}#subErr:empty{display:none}
+.plain{border:1px solid var(--edge);background:none;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:500}.plain:hover{background:var(--glass)}
+#plans div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(238,237,228,.08)}#plans small{display:block;font-size:13px}#plans .bad{color:#ffb39f}#plans .ok{color:var(--yes)}
+@media(max-width:900px){#talk{left:12px;right:12px;width:auto}[data-mode=work] #left,#using{display:none}[data-mode=work] #pause{display:none}}
+@media(max-width:560px){#form h1{font-size:32px}.pick{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#ask::before{animation:none}#shade{transition:none}}
+</style>
+</head>
+<body data-mode="idle">
+<canvas id="gl"></canvas><canvas id="over" aria-label="Moving neuron background. The middle column shows the 10 agents and their skills."></canvas>
+<div id="shade"></div>
+
+<header><button id="name" title="Start screen">Paperclip</button><button type="button" class="glass" id="addSub">+ Add subscription</button></header>
+
+<form id="form">
+  <svg class="mark" viewBox="0 0 46 54" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M34 15v23a11.5 11.5 0 0 1-23 0V13a8 8 0 0 1 16 0v24a4.5 4.5 0 0 1-9 0V16"/></svg>
+  <h1>What should the team do?</h1>
+  <div id="ask" class="glass"><textarea id="goal" rows="1" maxlength="8000" aria-label="What should the team do?" placeholder="Ask 10 agents to work on anything..."></textarea>
+    <button id="go" aria-label="Start the team" title="Start the team"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div>
+  <div class="chips">
+    <select id="provider" class="glass pill" aria-label="AI plan"></select>
+    <select id="mode" class="glass pill" aria-label="Control"><option value="smart">Smart control</option><option value="full">Full control</option></select>
+    <select id="rounds" class="glass pill" aria-label="Vote rounds"><option value="3">Up to 3 vote rounds</option><option value="5">Up to 5 vote rounds</option><option value="10">Up to 10 vote rounds</option></select>
+  </div>
+  <p id="err" role="alert"></p>
+</form>
+
+<div id="left">
+  <button class="glass pill" id="hl1">HL 1: 26 neurons, <span>ReLU</span></button>
+  <button class="glass pill" id="hl2">HL 2: 26 neurons, <span>SoftMax</span></button>
+  <button class="glass pill" id="reset">Reset view</button>
+  <div class="glass" id="info" hidden></div>
+  <span id="stats"></span>
+</div>
+
+<section class="glass" id="talk">
+  <div id="task"><h2></h2><button type="button" class="plain" id="stop">Stop</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">Conversation</button><button role="tab" id="t2" aria-selected="false">Answer</button></div>
+  <div id="votes"></div>
+  <div id="feed"></div>
+  <div id="answer" hidden><pre>The answer shows here when the team finishes.</pre></div>
+  <div id="foot"></div>
+</section>
+
+<p id="using" role="status"></p>
+<button id="more">Explore the neurons</button>
+<button id="pause" class="glass" aria-label="Pause background" title="Pause background"><svg viewBox="0 0 14 14"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg></button>
+
+<dialog id="subs" aria-labelledby="subsTitle">
+  <div class="top"><h2 id="subsTitle">Add a subscription</h2><button type="button" class="plain" id="subClose">Close</button></div>
+  <form id="subForm">
+    <fieldset><legend>Which AI?</legend><div class="pick">
+      <label><input type="radio" name="kind" value="codex-cli" checked>ChatGPT</label>
+      <label><input type="radio" name="kind" value="gemini-cli">Gemini</label>
+      <label><input type="radio" name="kind" value="anthropic-api">Claude API</label></div></fieldset>
+    <div id="how"></div>
+    <label for="subName">Name</label><input id="subName" maxlength="40" autocomplete="off">
+    <div id="modelsBox"><label for="subModels">Models (you can leave this empty)</label><input id="subModels" maxlength="300" autocomplete="off" placeholder="strongest, lightest"></div>
+    <div id="envBox" hidden><label for="subEnv">Name of the Windows setting that holds the key</label><input id="subEnv" maxlength="64" autocomplete="off" value="ANTHROPIC_API_KEY"></div>
+    <button class="blue" id="subSave">Add subscription</button>
+    <p id="subErr" role="alert"></p>
+  </form>
+  <h3>Your subscriptions</h3><div id="plans"></div>
+</dialog>
+<script src="/scene.js"></script><script src="/ui.js"></script>
+</body>
+</html>
